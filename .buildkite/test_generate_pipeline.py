@@ -318,12 +318,13 @@ def test_cuda_release_image_does_not_select_rocm_commit():
         assert g.resolved_image({}, ROCM) == "vllm/vllm-openai-rocm:nightly"
 
 
-def test_step_has_automatic_retry_by_default():
-    """Every step gets automatic retry with limit 2 unless the workload overrides it."""
+def test_step_retries_only_lost_agents_by_default():
+    """By default only lost agents (exit status -1) are retried, up to twice,
+    unless the workload overrides it."""
     step = g.make_step(
         "workloads/test.yaml", {"name": "t", "gpu": "H200"}, g.load_profiles()
     )
-    assert step["retry"] == {"automatic": {"limit": 2}}
+    assert step["retry"] == {"automatic": [{"exit_status": -1, "limit": 2}]}
 
 
 def test_step_retry_is_configurable_per_workload():
